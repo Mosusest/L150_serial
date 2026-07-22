@@ -1,0 +1,21 @@
+# Ignore everything by default.
+/*
+
+# Keep this rule file.
+!/.gitignore
+
+# EIDE "User" group (the project stores it as Src and Inc).
+!/Src/
+!/Src/**
+!/Inc/
+!/Inc/**
+
+# Project resource groups.
+!/CONTROL/
+!/CONTROL/**
+!/HAREWARE/
+!/HAREWARE/**
+!/HARDWARE/
+!/HARDWARE/**
+!/MPU6050/
+!/MPU6050/**
