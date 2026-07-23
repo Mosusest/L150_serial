@@ -80,7 +80,6 @@ typedef struct _RECEIVE_DATA_
 	}Control_Str;
 }RECEIVE_DATA;
 
-float Vz_to_Akm_Angle(float Vx, float Vz);
 float XYZ_Target_Speed_transition(u8 High,u8 Low);
 void data_transition(void);
 void usart1_send(u8 data);

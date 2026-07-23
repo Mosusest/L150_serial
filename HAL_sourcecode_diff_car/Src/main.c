@@ -79,7 +79,10 @@ int main(void)
 {
   /* USER CODE BEGIN 1 */
   uint32_t battery_tick = 0;
+  uint32_t display_tick = 0;
   uint32_t datascope_tick = 0;
+  u32 Voltage_Sum = 0;
+	u8 Voltage_Count = 0;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -108,6 +111,7 @@ int main(void)
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   MPU6050_Init();
+  OLED_Init();
   BEEP_ON();
   delay_ms(300);
   BEEP_OFF();
@@ -121,16 +125,26 @@ int main(void)
   {
     uint32_t now = HAL_GetTick();
 
-    if ((now - battery_tick) >= 100U)
+    if ((now - battery_tick) >= 50U)
     {
       battery_tick = now;
-      Voltage = Get_Voltage;
-      HAL_ADC_Start_IT(&hadc2);
+      Voltage_Sum += Get_Voltage;
+      if (++Voltage_Count == 5)
+      {
+        Voltage = Voltage_Sum / 5;
+        Voltage_Count = 0;
+        Voltage_Sum = 0;
+      }
     }
 
     if (Flag_Show)
     {
       LED2_OFF;
+      if ((now - display_tick) >= 50U)
+      {
+        display_tick = now;
+        Show();
+      }
     }
     else
     {

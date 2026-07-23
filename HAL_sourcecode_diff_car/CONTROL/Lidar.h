@@ -30,7 +30,10 @@ All rights reserved
 
 //可选雷达
 //目前只有LD14
-#define 	LD14		
+#ifndef POINT_PER_PACK
+#define POINT_PER_PACK 12
+#endif
+//#define 	LD14		
 //#define 	LD06
 //#define 	N10
 //#define 	M10
