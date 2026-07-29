@@ -107,9 +107,9 @@ int main(void)
   MX_TIM3_Init();
   MX_TIM4_Init();
   MX_TIM8_Init();
-  //MX_UART5_Init();        //¼¤¹âÀ×´ï
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+  MX_UART4_Init();
   #if USE_MPU6050
   MPU6050_Init();
   #endif

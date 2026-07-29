@@ -136,8 +136,8 @@ void DataScope(void)
 	Send_Count = DataScope_Data_Generate(CHANNEL_NUMBER);//CHANNEL_NUMBER可改变通道数量，目前是4
 	for( i = 0 ; i < Send_Count; i++) 
 	{
-		while((USART1->SR&0X40)==0);  
-		USART1->DR = DataScope_OutPut_Buffer[i]; 
+		while((UART4->SR&0X40)==0);  
+		UART4->DR = DataScope_OutPut_Buffer[i]; 
 	}
 }
 
