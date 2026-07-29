@@ -53,6 +53,8 @@ All rights reserved
 #include "inv_mpu.h"
 #include "filter.h"
 
+#define USE_MPU6050  0
+
 extern u16 Voltage;						//电压变量，放大100倍储存
 extern u16 Get_Voltage;
 extern u8 Flag_Stop;					//电机启停标志位

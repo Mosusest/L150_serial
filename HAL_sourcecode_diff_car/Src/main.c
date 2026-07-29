@@ -107,10 +107,13 @@ int main(void)
   MX_TIM3_Init();
   MX_TIM4_Init();
   MX_TIM8_Init();
-  MX_UART5_Init();        //激光雷达
+  //MX_UART5_Init();        //激光雷达
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+  #if USE_MPU6050
   MPU6050_Init();
+  #endif
+  
   OLED_Init();
   BEEP_ON();
   delay_ms(300);

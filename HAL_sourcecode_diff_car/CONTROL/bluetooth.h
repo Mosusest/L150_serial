@@ -25,6 +25,8 @@ All rights reserved
 #include "math.h"
 #include <string.h>
 
+extern volatile uint32_t Last_Control_Tick;
+
 extern u8 Usart1_Receive_buf[1];          //串口1接收中断数据存放的缓冲区
 extern u8 Usart3_Receive_buf[1];          //串口3接收中断数据存放的缓冲区
 extern u8 Uart5_Receive_buf[1];          //串口5接收中断数据存放的缓冲区

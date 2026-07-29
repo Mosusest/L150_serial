@@ -31,6 +31,10 @@ float CCD_Move_X = 0.3;						//CCD巡线速度
 float ELE_Move_X = 0.3;						//电磁巡线速度
 u8 Ros_count=0,Lidar_flag_count=0;
 u8 cnt=0;
+
+u8 Comm_Timeout;
+volatile uint32_t Last_Control_Tick = 0U;
+
 Encoder OriginalEncoder; //Encoder raw data //编码器原始数据   
 short Accel_Y,Accel_Z,Accel_X,Accel_Angle_x,Accel_Angle_y,Gyro_X,Gyro_Z,Gyro_Y;
 /**************************************************************************
@@ -58,15 +62,35 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		{
 			if(++Ros_count == 10)
 			{
-				Get_Angle(2);     //获取角度，2.卡尔曼滤波 3.互补滤波
+				#if USE_MPU6050
+				
+ 				 Get_Angle(2); //获取角度，2.卡尔曼滤波 3.互补滤波
+
+				#else 
+
+                  Accel_X = Accel_Y = Accel_Z =0;
+				  Gyro_X = Gyro_Y = Gyro_Z = 0;
+
+  				#endif
+				
 				data_transition();
 				USART1_SEND();                //给ros端发送数据 50ms一次
 				Ros_count=0;
 			}         
 		}
 
+		Comm_Timeout =
+		(Last_Control_Tick == 0U) ||
+		((uint32_t)(HAL_GetTick() - Last_Control_Tick) >= 500U);
+
+		if (Comm_Timeout)
+		{
+			Move_X = 0.0f;
+			Move_Z = 0.0f;
+		}
+
 		Get_Target_Encoder(Move_X,Move_Z);							        //运动学逆解解，转换成编码器的目标速度
-		if(Turn_Off()==Normal)										//检查电机是否关闭，电压是否不足
+		if(Turn_Off()==Normal && !Comm_Timeout)										//检查电机是否关闭，电压是否不足
 		{				
 			Get_Motor_PWM();										//转换成驱动电机的pwm
 		}
@@ -158,7 +182,6 @@ void Get_Target_Encoder(float Vx,float Vz)
 			Servo_PWM=SERVO_INIT + (Angle_Servo - 1.572f)*ratio;
 			//printf("%d\r\n",Servo_PWM);
 
-			
 			//Wheel (motor) target speed limit //车轮(电机)目标速度限幅
 			MotorA.Target_Encoder=target_limit_float(MotorA.Target_Encoder,-amplitude,amplitude); 
 			MotorB.Target_Encoder=target_limit_float(MotorB.Target_Encoder,-amplitude,amplitude); 
@@ -377,6 +400,7 @@ Output  : none
 **************************************************************************/	
 void Get_Angle(u8 way)
 { 
+	#if USE_MPU6050
 	if(way==1)                           //DMP的读取在数据采集中断读取，严格遵循时序要求
 	{	
 		Read_DMP();                      //读取加速度、角速度、倾角
@@ -410,5 +434,16 @@ void Get_Angle(u8 way)
 			Pitch= -Complementary_Filter_y(Accel_Angle_y,Gyro_Y);
 		}
 	}
+	#else
+		(void)way;
+
+		Accel_X = 0;
+		Accel_Y = 0;
+		Accel_Z = 0;
+		Gyro_X = 0;
+		Gyro_Y = 0;
+		Gyro_Z = 0;
+	#endif
+	
 }
 

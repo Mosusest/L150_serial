@@ -115,6 +115,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef*huart) //接收回调函数
 						Vz    =XYZ_Target_Speed_transition(Receive_Data.buffer[7],Receive_Data.buffer[8]);
 					    Move_Z=XYZ_Target_Speed_transition(Receive_Data.buffer[7],Receive_Data.buffer[8]);
 						
+						Last_Control_Tick = HAL_GetTick();  /* 喂通信看门狗 */
 					}
 			}
 		}
@@ -242,12 +243,11 @@ float XYZ_Target_Speed_transition(u8 High,u8 Low)
 {
 	//Data conversion intermediate variable
 	//数据转换的中间变量
-	short transition; 
-	
-	//将高8位和低8位整合成一个16位的short型数据
-	//The high 8 and low 8 bits are integrated into a 16-bit short data
-	transition=((High<<8)+Low)/1000; 
-	return transition; 					
+	int16_t transition;
+
+    transition = (int16_t)(((uint16_t)High << 8) |
+                           (uint16_t)Low);
+    return (float)transition / 1000.0f;				
 }
 
 /**************************************************************************

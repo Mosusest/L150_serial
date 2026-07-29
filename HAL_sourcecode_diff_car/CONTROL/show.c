@@ -124,8 +124,8 @@ void DataScope(void)
 	u8 Send_Count;	//串口需要发送的数据个数
 	float Vol;		//电压变量
 	Vol=(float)Voltage/100;
-	DataScope_Get_Channel_Data( MotorA.Velocity, 1 );     	//显示左轮速度，单位mm/s
-	DataScope_Get_Channel_Data( MotorB.Velocity, 2 );    	//显示右轮速度
+	DataScope_Get_Channel_Data( MotorA.Current_Encoder * 1000.0f, 1 );     	//显示左轮速度，单位mm/s
+	DataScope_Get_Channel_Data( MotorA.Current_Encoder * 1000.0f, 2 );    	//显示右轮速度
 	DataScope_Get_Channel_Data( Vol, 3 );               	//显示电池电压 单位：V
 //	DataScope_Get_Channel_Data(0, 5 ); //用您要显示的数据替换0就行了
 //	DataScope_Get_Channel_Data(0 , 6 );//用您要显示的数据替换0就行了
