@@ -59,12 +59,12 @@ void Show(void)
 		else//其他车型转向速度显示差速转向速度
 		{
 									OLED_ShowString(00,20,"SPEED:");
-			if( RC_Velocity<0)		OLED_ShowString(50,20,"-");
+			if( (Move_X * 1000.0f)<0)		OLED_ShowString(50,20,"-");
 			else					OLED_ShowString(50,20,"+");
-									OLED_ShowNumber(60,20,myabs(RC_Velocity),4,12);
-			if( RC_Turn_Velocity<0)		OLED_ShowString(94,20,"-");
+									OLED_ShowNumber(60,20,myabs((Move_X * 1000.0f)),4,12);
+			if( (Move_Z * 1000.0f)<0)		OLED_ShowString(94,20,"-");
 			else					OLED_ShowString(94,20,"+");
-									OLED_ShowNumber(106,20,myabs(RC_Turn_Velocity),3,12);
+									OLED_ShowNumber(106,20,myabs((Move_Z * 1000.0f)),3,12);
 			
 		}
 
@@ -125,10 +125,10 @@ void DataScope(void)
 	float Vol;		//电压变量
 	Vol=(float)Voltage/100;
 	DataScope_Get_Channel_Data( MotorA.Current_Encoder * 1000.0f, 1 );     	//显示左轮速度，单位mm/s
-	DataScope_Get_Channel_Data( MotorA.Current_Encoder * 1000.0f, 2 );    	//显示右轮速度
-	DataScope_Get_Channel_Data( Vol, 3 );               	//显示电池电压 单位：V
-//	DataScope_Get_Channel_Data(0, 5 ); //用您要显示的数据替换0就行了
-//	DataScope_Get_Channel_Data(0 , 6 );//用您要显示的数据替换0就行了
+	DataScope_Get_Channel_Data( MotorB.Current_Encoder * 1000.0f, 2 );    	//显示右轮速度
+//	DataScope_Get_Channel_Data( Vol, 3 );               	//显示电池电压 单位：V
+	DataScope_Get_Channel_Data(MotorA.Target_Encoder * 1000.0f, 3 ); //用您要显示的数据替换0就行了
+	DataScope_Get_Channel_Data(MotorB.Target_Encoder * 1000.0f, 4 );//用您要显示的数据替换0就行了
 //	DataScope_Get_Channel_Data(0, 7 );
 //	DataScope_Get_Channel_Data( 0, 8 ); 
 //	DataScope_Get_Channel_Data(0, 9 );  

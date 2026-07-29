@@ -26,7 +26,7 @@ All rights reserved
 #include "Header.h"
 
 
-#define CHANNEL_NUMBER    3				//示波器通道数，更改这个显示通道数
+#define CHANNEL_NUMBER    4				//示波器通道数，更改这个显示通道数
 
 
 void Show(void);

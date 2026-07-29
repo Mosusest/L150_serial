@@ -40,7 +40,7 @@
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-volatile u8 delay_50,delay_flag; 		//延时变量			
+volatile u8 delay_50,delay_flag; 		//延时变量
 u16 Voltage;							//电压变量，放大100倍储存
 u16 Get_Voltage;
 u8 Flag_Stop;							//电机启停标志位
