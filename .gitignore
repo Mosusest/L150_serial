@@ -1,8 +1,12 @@
-# Ignore everything by default.
-/*
+# Ignore root-level directories by default, but keep root-level files visible.
+/*/
 
 # Keep this rule file.
 !/.gitignore
+
+# Keep files placed directly in the EIDE project root visible.
+!/HAL_sourcecode_diff_car_eide/
+/HAL_sourcecode_diff_car_eide/*/
 
 # EIDE "User" group (the project stores it as Src and Inc).
 !/Src/
@@ -17,3 +21,8 @@
 !/HAREWARE/**
 !/MPU6050/
 !/MPU6050/**
+
+!/HAL_sourcecode_diff_car_eide/.eide/
+!/HAL_sourcecode_diff_car_eide/.eide/**
+!/HAL_sourcecode_diff_car_eide/.vscode/
+!/HAL_sourcecode_diff_car_eide/.vscode/**

@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "EIDE: OpenOCD (ST-Link)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "servertype": "openocd",
+            "serverpath": "${userHome}/.eide/tools/openocd_7a1adfbec_mingw32/bin/openocd.exe",
+            "armToolchainPath": "${userHome}/.eide/tools/gcc_arm/bin",
+            "toolchainPrefix": "arm-none-eabi",
+            "configFiles": [
+                "interface/stlink.cfg",
+                "target/stm32f1x.cfg"
+            ],
+            "loadFiles": [
+                "${workspaceFolder}/build/miniBlance/miniBlance.hex"
+            ],
+            "symbolFiles": [
+                "${workspaceFolder}/build/miniBlance/miniBlance.axf"
+            ],
+            "svdFile": "${workspaceFolder}/.pack/Keil/STM32F1xx_DFP.2.3.0/SVD/STM32F103xx.svd",
+            "runToEntryPoint": "main"
+        }
+    ]
+}
