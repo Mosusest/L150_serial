@@ -1,0 +1,32 @@
+# 默认忽略全部
+/*
+
+# 保留规则和工程配置
+!/.gitignore
+!/README.md
+!/.mxproject
+!/miniBlance.ioc
+!/keilkill.bat
+
+# 保留源码与工程目录
+!/CONTROL/
+!/HAREWARE/
+!/Inc/
+!/MPU6050/
+!/Src/
+!/Drivers/
+!/MDK-ARM/
+
+# 忽略 MDK-ARM 内的编译产物和个人配置
+**/Output/
+**/Objects/
+**/Listings/
+*.o
+*.d
+*.axf
+*.elf
+*.hex
+*.bin
+*.map
+*.uvoptx
+*.uvguix.*

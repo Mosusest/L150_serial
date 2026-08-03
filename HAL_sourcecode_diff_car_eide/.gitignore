@@ -1,0 +1,15 @@
+# 默认忽略全部
+/*
+
+# 保留必要文件
+!/.gitignore
+!/.clang-format
+!/miniBlance.code-workspace
+!/README.md
+!/RTE_Components.h
+
+# 保留规则、说明和 EIDE 工程配置
+!/.eide/
+!/.eide/**
+!/.vscode/
+!/.vscode/**
