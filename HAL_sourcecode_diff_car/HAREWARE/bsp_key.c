@@ -19,6 +19,8 @@ All rights reserved
   
 #include "bsp_key.h"  
 
+#define KEY_DEBOUNCE_TICKS		5U
+#define KEY_LONG_PRESS_TICKS	400U
 /**************************************************************************
 Function: Key_Scan
 Input   : none
@@ -57,12 +59,12 @@ uint8_t User_Key_Scan(void)
 
     if (HAL_GPIO_ReadPin(KEY1_GPIO_PORT, KEY1_GPIO_PIN) == KEY_ON)
     {
-        if (count_time < 5){
+        if (count_time < KEY_DEBOUNCE_TICKS){
 			count_time++;
 			return No_Action;
 		}
             
-		if(press_ticks < 400u)
+		if(press_ticks < KEY_LONG_PRESS_TICKS)
 			press_ticks++;
     }
     else
@@ -73,7 +75,7 @@ uint8_t User_Key_Scan(void)
 		}
 			
 
-		if (press_ticks >= 400U)
+		if (press_ticks >= KEY_LONG_PRESS_TICKS)
         {
             press_ticks = 0;
             return Long_Press;

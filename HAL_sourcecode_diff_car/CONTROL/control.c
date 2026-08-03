@@ -54,13 +54,15 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
         Get_KeyVal();		
 		if(delay_flag)												//50ms延时
 		{
-			if(++delay_50==10) delay_50=0,delay_flag=0;            	//给主函数提供50ms的精准延时，主要是用于上位机示波器
-			else if(delay_50>10)	delay_50=0,delay_flag=0;
+			delay_50 += CONTROL_PERIOD_MS;
+			if(delay_50 >= 50U) delay_50=0,delay_flag=0;            	//给主函数提供50ms的精准延时，主要是用于上位机示波器
 		}
-		if(++Lidar_flag_count==10) Lidar_Success_Receive_flag=0,Lidar_flag_count=0;    //50ms清零雷达接收到数据标志位
+		Lidar_flag_count += CONTROL_PERIOD_MS;
+		if(Lidar_flag_count >= 50U) Lidar_Success_Receive_flag=0,Lidar_flag_count-=50U;    //50ms清零雷达接收到数据标志位
 		if(Mode == Normal_Mode)										//普通的控制模式可进行蓝牙或手柄控制
 		{
-			if(++Ros_count == 10)
+			Ros_count += CONTROL_PERIOD_MS;
+			if(Ros_count >= 50U)
 			{
 				#if USE_MPU6050
 				
@@ -75,7 +77,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 				
 				data_transition();
 				USART1_SEND();                //给ros端发送数据 50ms一次
-				Ros_count=0;
+				Ros_count-=50U;
 			}         
 		}
 
@@ -116,23 +118,38 @@ void Get_Velocity_From_Encoder(void)
 	
 	 //Retrieves the original data of the encoder
 	  //获取编码器的原始数据
-		float Encoder_A_pr,Encoder_B_pr; 
-		OriginalEncoder.A=Read_Encoder(Encoder1);	
-		OriginalEncoder.B=Read_Encoder(Encoder2);	
+	  	static int Encoder_A_Buf[ENCODER_WINDOW_TICKS];
+		static int Encoder_B_Buf[ENCODER_WINDOW_TICKS];
+		static int Encoder_Index;
+		static int Encoder_A_Sum;
+		static int Encoder_B_Sum;
+
+		int Encoder_A = Read_Encoder(Encoder1);
+		int Encoder_B = -Read_Encoder(Encoder2);
+
+		Encoder_A_Sum -= Encoder_A_Buf[Encoder_Index];
+		Encoder_B_Sum -= Encoder_B_Buf[Encoder_Index];
+
+		Encoder_A_Buf[Encoder_Index] = Encoder_A;
+		Encoder_B_Buf[Encoder_Index] = Encoder_B;
+
+		Encoder_A_Sum += Encoder_A;
+		Encoder_B_Sum += Encoder_B;
+
+		Encoder_Index++;
+		if (Encoder_Index >= ENCODER_WINDOW_TICKS)
+			Encoder_Index = 0;
 
 	  //Decide the encoder numerical polarity according to different car models
-		//根据不同小车型号决定编码器数值极性
-		switch(Car_Num)
-		{
-			case Akm_Car:       Encoder_A_pr=OriginalEncoder.A; Encoder_B_pr=-OriginalEncoder.B;break;
-			case Diff_Car:      Encoder_A_pr=OriginalEncoder.A; Encoder_B_pr=-OriginalEncoder.B;break; 
-			case Small_Tank_Car:Encoder_A_pr=OriginalEncoder.A; Encoder_B_pr=-OriginalEncoder.B;break;
-			case Big_Tank_Car:  Encoder_A_pr=OriginalEncoder.A; Encoder_B_pr=-OriginalEncoder.B;break;
-		}
+		//根据不同小车型号决定编码器数值极性 默认diff小车，左轮编码器数值为正，右轮编码器数值为负
+
 		//The encoder converts the raw data to wheel speed in m/s
 		//编码器原始数据转换为车轮速度，单位m/s
-		MotorA.Current_Encoder= Encoder_A_pr*Frequency*Perimeter/1560.0f;  
-		MotorB.Current_Encoder= Encoder_B_pr*Frequency*Perimeter/1560.0f;  //1560=4*13*30=2（两路脉冲）*2（上下沿计数）*霍尔编码器13线*电机的减速比
+		MotorA.Current_Encoder =
+    	Encoder_A_Sum * ENCODER_WINDOW_FREQ * Perimeter / 1560.0f;
+
+		MotorB.Current_Encoder =
+		Encoder_B_Sum * ENCODER_WINDOW_FREQ * Perimeter / 1560.0f; //1560=4*13*30=2（两路脉冲）*2（上下沿计数）*霍尔编码器13线*电机的减速比
 //		MotorA.Current_Encoder= Encoder_A_pr*CONTROL_FREQUENCY*Akm_wheelspacing//(4*13*30);  
 //		MotorB.Current_Encoder= Encoder_B_pr*CONTROL_FREQUENCY*Akm_wheelspacing/Encoder_precision;  
 }
@@ -152,71 +169,16 @@ void Get_Target_Encoder(float Vx,float Vz)
 {
 	float MotorA_Velocity,MotorB_Velocity;
 	float amplitude=3.5f; //Wheel target speed limit //车轮目标速度限幅
-	if(Car_Num==Akm_Car)							//阿克曼车
-	{
-		//Ackerman car specific related variables //阿克曼小车专用相关变量
-			float R, ratio=636.56, AngleR, Angle_Servo;
-			
-			// For Ackerman small car, Vz represents the front wheel steering Angle
-			//对于阿克曼小车Vz代表右前轮转向角度
-			AngleR=Vz;
-			R=Akm_axlespacing/tan(AngleR)-0.5f*Wheelspacing;
-			// Front wheel steering Angle limit (front wheel steering Angle controlled by steering engine), unit: rad
-			//前轮转向角度限幅(舵机控制前轮转向角度)，单位：rad
-			AngleR=target_limit_float(AngleR,-0.49f,0.32f);
-			//Inverse kinematics //运动学逆解
-			if(AngleR!=0)
-			{
-				MotorA.Target_Encoder = Vx*(R-0.081f)/R;
-				MotorB.Target_Encoder = Vx*(R+0.081f)/R;			
-			}
-			else 
-			{
-				MotorA.Target_Encoder = Vx;
-				MotorB.Target_Encoder = Vx;
-			}
 
-			// The PWM value of the servo controls the steering Angle of the front wheel
-			//舵机PWM值，舵机控制前轮转向角度
-			Angle_Servo = -0.628f*pow(AngleR, 3) + 1.269f*pow(AngleR, 2) - 1.772f*AngleR + 1.573f;
-			Servo_PWM=SERVO_INIT + (Angle_Servo - 1.572f)*ratio;
-			//printf("%d\r\n",Servo_PWM);
+	if(Vx<0) Vz=-Vz;
+	else     Vz=Vz;
+	//Inverse kinematics //运动学逆解
+	MotorA.Target_Encoder = Vx - Vz * Wheelspacing / 2.0f; //计算出左轮的目标速度
+	MotorB.Target_Encoder = Vx + Vz * Wheelspacing / 2.0f; //计算出右轮的目标速度
+	//Wheel (motor) target speed limit //车轮(电机)目标速度限幅
+	MotorA.Target_Encoder=target_limit_float( MotorA.Target_Encoder,-amplitude,amplitude); 
+	MotorB.Target_Encoder=target_limit_float( MotorB.Target_Encoder,-amplitude,amplitude); 
 
-			//Wheel (motor) target speed limit //车轮(电机)目标速度限幅
-			MotorA.Target_Encoder=target_limit_float(MotorA.Target_Encoder,-amplitude,amplitude); 
-			MotorB.Target_Encoder=target_limit_float(MotorB.Target_Encoder,-amplitude,amplitude); 
-			Servo_PWM=target_limit_int(Servo_PWM,800,2200);	//Servo PWM value limit //舵机PWM值限幅
-	}
-	else if(Car_Num==Diff_Car)											//差速小车
-	{
-		  if(Vx<0) Vz=-Vz;
-	      else     Vz=Vz;
-			//Inverse kinematics //运动学逆解
-		   MotorA.Target_Encoder = Vx - Vz * Wheelspacing / 2.0f; //计算出左轮的目标速度
-		   MotorB.Target_Encoder = Vx + Vz * Wheelspacing / 2.0f; //计算出右轮的目标速度
-			//Wheel (motor) target speed limit //车轮(电机)目标速度限幅
-		   MotorA.Target_Encoder=target_limit_float( MotorA.Target_Encoder,-amplitude,amplitude); 
-	       MotorB.Target_Encoder=target_limit_float( MotorB.Target_Encoder,-amplitude,amplitude); 
-	}  
-	else if(Car_Num==Small_Tank_Car)
-	{
-		  if(Vx<0) Vz=-Vz;
-	      else     Vz=Vz;
-		  MotorA.Target_Encoder = Vx-Vz*Wheelspacing/2.0f;//计算出左轮的目标速度
-		  MotorB.Target_Encoder = Vx+Vz*Wheelspacing/2.0f;//计算出右轮的目标速度
-		//Wheel (motor) target speed limit //车轮(电机)目标速度限幅
-		  MotorA.Target_Encoder=target_limit_float( MotorA.Target_Encoder,-amplitude,amplitude); 
-	      MotorB.Target_Encoder=target_limit_float( MotorB.Target_Encoder,-amplitude,amplitude); 
-	}
-	else if(Car_Num==Big_Tank_Car)
-	{
-		  if(Vx<0) Vz=-Vz;
-	      else     Vz=Vz;
-		  MotorA.Target_Encoder = Vx-Vz*Wheelspacing/2.0f;//计算出左轮的目标速度
-		  MotorB.Target_Encoder = Vx+Vz*Wheelspacing/2.0f;//计算出右轮的目标速度
-		  MotorA.Target_Encoder=target_limit_float( MotorA.Target_Encoder,-amplitude,amplitude); 
-	      MotorB.Target_Encoder=target_limit_float( MotorB.Target_Encoder,-amplitude,amplitude); 
-	}
 }
 
 /**************************************************************************
@@ -372,21 +334,8 @@ Output  : none
 **************************************************************************/
 void Car_Perimeter_Init(void)
 {
-	if(Car_Num == Diff_Car||Car_Num == Akm_Car)
-	{
 		Perimeter = Diff_Car_Wheel_diameter*Pi;
-		Wheelspacing = Diff_wheelspacing;
-	}		
-	else if(Car_Num == Small_Tank_Car)
-	{
-		Perimeter = Small_Tank_WheelDiameter*Pi;
-		Wheelspacing = Small_Tank_wheelspacing;
-	}
-	else
-	{
-		Perimeter = Big_Tank_WheelDiameter*Pi;
-		Wheelspacing = Big_Tank_wheelspacing;
-	}
+		Wheelspacing = Diff_wheelspacing;	
 }
 
 

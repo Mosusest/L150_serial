@@ -90,13 +90,18 @@ All rights reserved
 
 #define Pi									3.1415926523f	//圆周率
 #define Angle_To_Rad						57.295779513f	//角度制转弧度制，除以这个参数
-#define Frequency							200.0f			//每5ms读取一次编码器的值
+#define CONTROL_FREQUENCY_HZ					200U
+#define CONTROL_PERIOD_MS						(1000U / CONTROL_FREQUENCY_HZ)
+#define Frequency							((float)CONTROL_FREQUENCY_HZ)			//每5ms读取一次编码器的值
 #define SERVO_INIT 							1500  			//舵机零点PWM值
 
 
 #define Encoder_resolution_Photoelectric	500.0f			//光电编码器500线
 #define Encoder_resolution_Hall 			13.0f			//霍尔编码器13线
 #define Encoder_resolution 					Encoder_resolution_Hall		//使用13线霍尔编码器
+#define ENCODER_WINDOW_TICKS  4U
+#define ENCODER_WINDOW_FREQ   50.0f   // 200Hz / 4
+
 
 #define Angle_TO_PWM						640.62f			//用于计算pwm和角度的关系
 
