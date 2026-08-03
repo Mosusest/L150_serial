@@ -64,7 +64,7 @@ void Show(void)
 									OLED_ShowNumber(60,20,myabs((Move_X * 1000.0f)),4,12);
 			if( (Move_Z * 1000.0f)<0)		OLED_ShowString(94,20,"-");
 			else					OLED_ShowString(94,20,"+");
-									OLED_ShowNumber(106,20,myabs((Move_Z * 1000.0f)),3,12);
+									OLED_ShowNumber(100,20,myabs((Move_Z * 1000.0f)),4,12);
 			
 		}
 

@@ -141,32 +141,10 @@ void data_transition(void)
 	//According to different vehicle types, different kinematics algorithms were selected to carry out the forward kinematics solution, 
 	//and the three-axis velocity was obtained from each wheel velocity
 	//根据不同车型选择不同运动学算法进行运动学正解，从各车轮速度求出三轴速度
-	switch(Car_Num)
-	{	
-		case Akm_Car:  
-			Send_Data.Sensor_Str.X_speed = ((MotorA.Current_Encoder+MotorB.Current_Encoder)/2)*1000; 
-			Send_Data.Sensor_Str.Y_speed = 0;
-			Send_Data.Sensor_Str.Z_speed = ((MotorB.Current_Encoder-MotorA.Current_Encoder)/Akm_wheelspacing)*1000;
-		  break; 
-		
-		case Diff_Car: 
-			Send_Data.Sensor_Str.X_speed = ((MotorA.Current_Encoder+MotorB.Current_Encoder)/2)*1000; 
-			Send_Data.Sensor_Str.Y_speed = 0;
-			Send_Data.Sensor_Str.Z_speed = ((MotorB.Current_Encoder-MotorA.Current_Encoder)/Diff_wheelspacing)*1000;
-			break; 
-		
-		case Small_Tank_Car: 
-			Send_Data.Sensor_Str.X_speed = ((MotorA.Current_Encoder+MotorB.Current_Encoder)/2)*1000; 
-			Send_Data.Sensor_Str.Y_speed = 0;
-			Send_Data.Sensor_Str.Z_speed = ((MotorB.Current_Encoder-MotorA.Current_Encoder)/Small_Tank_wheelspacing)*1000;
-			break; 
-		
-		case Big_Tank_Car: 
-			Send_Data.Sensor_Str.X_speed = ((MotorA.Current_Encoder+MotorB.Current_Encoder)/2)*1000; 
-			Send_Data.Sensor_Str.Y_speed = 0;
-			Send_Data.Sensor_Str.Z_speed = ((MotorB.Current_Encoder-MotorA.Current_Encoder)/Big_Tank_wheelspacing)*1000;
-			break; 
-	}
+	Send_Data.Sensor_Str.X_speed = ((MotorA.Current_Encoder+MotorB.Current_Encoder)/2)*1000; 
+	Send_Data.Sensor_Str.Y_speed = 0;
+	Send_Data.Sensor_Str.Z_speed = ((MotorB.Current_Encoder-MotorA.Current_Encoder)/Diff_wheelspacing)*1000;
+
 	
 	//The acceleration of the triaxial acceleration //加速度计三轴加速度
 	Send_Data.Sensor_Str.Accelerometer.X_data= Accel_Y; //The accelerometer Y-axis is converted to the ros coordinate X axis //加速度计Y轴转换到ROS坐标X轴
@@ -190,7 +168,7 @@ void data_transition(void)
 	Send_Data.Sensor_Str.Power_Voltage = Voltage*1000; 
 	
 	Send_Data.buffer[0]=Send_Data.Sensor_Str.Frame_Header; //Frame_heade //帧头
-  Send_Data.buffer[1]=Flag_Stop; //Car software loss marker //小车软件失能标志位
+    Send_Data.buffer[1]=Flag_Stop; //Car software loss marker //小车软件失能标志位
 	
 	//The three-axis speed of / / car is split into two eight digit Numbers
 	//小车三轴速度,各轴都拆分为两个8位数据再发送
