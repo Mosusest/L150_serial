@@ -18,7 +18,6 @@ All rights reserved
 ***********************************************/
 
 #include "bluetooth.h"
-#include "Lidar.h"
 SEND_DATA Send_Data;
 RECEIVE_DATA Receive_Data;
 int Time_count;

@@ -18,7 +18,6 @@ All rights reserved
 ***********************************************/
 
 #include "control.h"
-#include "Lidar.h"
 
 float Move_X=0,Move_Z=0;						//目标速度和目标转向速度
 float PWM_Left,PWM_Right;					//左右电机PWM值

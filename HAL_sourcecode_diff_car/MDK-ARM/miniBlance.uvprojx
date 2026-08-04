@@ -573,11 +573,6 @@
               <FileType>1</FileType>
               <FilePath>..\HAREWARE\encoder.c</FilePath>
             </File>
-            <File>
-              <FileName>pstwo.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\HAREWARE\pstwo.c</FilePath>
-            </File>
           </Files>
         </Group>
         <Group>
@@ -592,21 +587,6 @@
               <FileName>bluetooth.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\CONTROL\bluetooth.c</FilePath>
-            </File>
-            <File>
-              <FileName>capture.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\CONTROL\capture.c</FilePath>
-            </File>
-            <File>
-              <FileName>ELE_CCD.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\CONTROL\ELE_CCD.c</FilePath>
-            </File>
-            <File>
-              <FileName>Lidar.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\CONTROL\Lidar.c</FilePath>
             </File>
             <File>
               <FileName>pid.c</FileName>
