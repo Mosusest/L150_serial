@@ -99,7 +99,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		{
 			MotorA.Motor_Pwm  = 0,MotorB.Motor_Pwm = 0,Servo_PWM = SERVO_INIT;
 		}
-		Set_Pwm(-MotorA.Motor_Pwm,MotorB.Motor_Pwm);				//驱动电机
+		Set_Pwm(MotorA.Motor_Pwm, -MotorB.Motor_Pwm);				//驱动电机
 	}		 	
 }
 
@@ -123,8 +123,8 @@ void Get_Velocity_From_Encoder(void)
 		static int Encoder_A_Sum;
 		static int Encoder_B_Sum;
 
-		int Encoder_A = Read_Encoder(Encoder1);
-		int Encoder_B = -Read_Encoder(Encoder2);
+		int Encoder_A = -Read_Encoder(Encoder1);
+		int Encoder_B =  Read_Encoder(Encoder2);
 
 		Encoder_A_Sum -= Encoder_A_Buf[Encoder_Index];
 		Encoder_B_Sum -= Encoder_B_Buf[Encoder_Index];
